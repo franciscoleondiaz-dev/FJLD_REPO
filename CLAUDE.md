@@ -4,11 +4,46 @@ This file documents the repository structure, conventions, and workflows for AI 
 
 ## Repository Status
 
-This is a **freshly initialized repository** with no source code yet. This CLAUDE.md serves as the foundational guide — update it as the project evolves.
+This repository contains the digital marketing strategy and content system for **PULSO — Tu Bienestar Íntimo**, an adult toys and accessories brand based in Venezuela.
 
 - **Owner:** franciscoleondiaz-dev
 - **Remote:** github.com/franciscoleondiaz-dev/FJLD_REPO
 - **Default development branch:** `main`
+- **Brand Instagram:** @somospulso.ve
+- **Brand website:** https://www.somospulsove.com
+
+## Project Structure
+
+```
+pulso/
+  estrategia/
+    ESTRATEGIA_MAESTRA.md   # Full brand & marketing strategy
+    PASO_A_PASO.md          # Step-by-step action plan (4 phases)
+  contenido/
+    CALENDARIO_MENSUAL.md   # Monthly content calendar (reusable template)
+  reels/
+    GUIONES_REELS.md        # Ready-to-record reel scripts (7 scripts)
+  plantillas/
+    CAPTIONS_Y_TEXTOS.md    # Caption templates, DM responses, brand phrases
+  ads/                      # (future) Ad copy and targeting specs
+```
+
+## Brand Context (for AI assistants)
+
+- **Tone:** Elegant, sensual, empowering — never vulgar
+- **Audience:** Women 20-35, couples 25-40, LGBTQ+ community, adults 18+
+- **Platform focus:** Instagram (@somospulso.ve)
+- **Sales channel:** Instagram DM + website
+- **Content pillars:** Conócete (35%) · Pulso Recomienda (25%) · Conexión (20%) · Comunidad (15%) · Venta directa (5%)
+- **Key constraint:** Instagram restricts explicit adult content — always frame around wellness, empowerment, and self-care
+
+## Working with this project
+
+When asked to create content for PULSO:
+1. Follow the brand tone guide in `estrategia/ESTRATEGIA_MAESTRA.md`
+2. Use caption templates from `plantillas/CAPTIONS_Y_TEXTOS.md`
+3. Follow the content calendar structure in `contenido/CALENDARIO_MENSUAL.md`
+4. For new reel scripts, follow the format in `reels/GUIONES_REELS.md`
 
 ---
 

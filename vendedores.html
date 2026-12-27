@@ -243,14 +243,28 @@ body.has-order main{padding-bottom:150px}
   font-weight:800;font-size:14px;min-height:44px}
 @media (prefers-reduced-motion:reduce){.orderbar{transition:none}html{scroll-behavior:auto}}
 
-.seller-box{margin-top:18px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:14px;max-width:560px}
-.seller-box label{display:block;color:#fff;font-size:15px}
-.seller-box label span{display:block;font-weight:400;opacity:.85;font-size:13.5px;margin-top:2px}
-.seller-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.seller-row input{flex:1 1 180px;min-height:48px;border-radius:12px;border:0;padding:0 14px;font-size:17px;color:#10233f}
-.seller-row button{min-height:48px;border:0;border-radius:12px;padding:0 16px;font-weight:800;background:#25d366;color:#07351a;cursor:pointer;font-size:15px}
-.seller-status{margin:9px 0 0;color:#dbeafe;font-size:13.5px}
+.seller-box{margin-top:18px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:16px;padding:14px;max-width:560px}
+.seller-box label{display:block;color:#fff;font-size:16px}
+.seller-box label span{display:block;font-weight:400;opacity:.92;font-size:14px;margin-top:3px;line-height:1.45}
+.seller-row{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+/* Fondo blanco y dígitos grandes en negrita SIEMPRE (también en modo
+   oscuro, donde el campo heredaba fondo oscuro y los números negros
+   no se leían): así se ve cada dígito y cualquier error al escribir. */
+.seller-row input{flex:1 1 200px;min-height:56px;border-radius:12px;border:3px solid #fff;
+  padding:0 14px;font-size:21px;font-weight:800;letter-spacing:.05em;
+  background:#ffffff;color:#06265c;-webkit-text-fill-color:#06265c;opacity:1;
+  caret-color:#004b9b;color-scheme:light;outline:none}
+.seller-row input::placeholder{color:#5b6b82;-webkit-text-fill-color:#5b6b82;opacity:1;font-weight:600;letter-spacing:0}
+.seller-row input:focus{border-color:#25d366;box-shadow:0 0 0 4px rgba(37,211,102,.4)}
+.seller-box.valid input{border-color:#25d366}
+.seller-box.invalid input{border-color:#ff5964;box-shadow:0 0 0 4px rgba(255,89,100,.35)}
+.seller-row button{min-height:56px;border:0;border-radius:12px;padding:0 16px;font-weight:800;background:#25d366;color:#07351a;cursor:pointer;font-size:15.5px}
+.seller-status{margin:10px 0 0;color:#eaf2ff;font-size:15px;line-height:1.5;font-weight:600;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:9px 12px}
+.seller-status.ok{background:#dcfce7;border-color:#86efac;color:#14532d;font-weight:700}
+.seller-status.error{background:#ffe4e6;border-color:#fda4af;color:#8f0d18;font-weight:800}
 .seller-box.attention{outline:3px solid #25d366;outline-offset:2px}
+.seller-box.invalid{outline:3px solid #ff5964;outline-offset:2px}
 .contact-seller{font-weight:700}
 </style>
 </head>
@@ -281,7 +295,7 @@ body.has-order main{padding-bottom:150px}
       <div class="seller-box" id="sellerBox">
         <label for="sellerPhone"><b>WhatsApp de tu vendedor</b><span>Escribe el número que te dio tu vendedor y tu pedido llegará directo a él.</span></label>
         <div class="seller-row">
-          <input id="sellerPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ej.: 0412 123 4567" aria-label="Número de WhatsApp de tu vendedor">
+          <input id="sellerPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ej.: 0412 123 4567" aria-label="Número de WhatsApp de tu vendedor" aria-describedby="sellerStatus" aria-invalid="false">
           <button type="button" id="sellerSave">Usar este número</button>
         </div>
         <p class="seller-status" id="sellerStatus" aria-live="polite">Aún no has indicado el WhatsApp de tu vendedor.</p>
@@ -602,29 +616,65 @@ function sellerWaLink(text){
   if(!sellerPhone) return "#sellerBox";
   return "https://wa.me/" + sellerPhone + (text ? "?text=" + encodeURIComponent(text) : "");
 }
-function refreshSellerUI(){
+/* Aviso bajo el campo: neutro, verde (número listo) o rojo (error),
+   para que cualquier equivocación se vea de inmediato. */
+function setSellerStatus(kind, text){
   var st = document.getElementById("sellerStatus");
+  var box = document.getElementById("sellerBox");
+  st.textContent = text;
+  st.className = "seller-status" + (kind ? " " + kind : "");
+  box.classList.toggle("valid", kind === "ok");
+  box.classList.toggle("invalid", kind === "error");
+  document.getElementById("sellerPhone")
+    .setAttribute("aria-invalid", kind === "error" ? "true" : "false");
+}
+function refreshSellerUI(){
   var cs = document.getElementById("contactSeller");
   var infoText = "Hola, quiero información del catálogo SAPLEX al mayor.";
   Array.prototype.forEach.call(document.querySelectorAll("a.js-wa"), function(a){
     if(a.id !== "btnWa") a.href = sellerWaLink(infoText);
   });
   if(sellerPhone){
-    st.textContent = "Tu pedido se enviará por WhatsApp a tu vendedor: " + fmtPhone(sellerPhone) + ". Puedes cambiarlo cuando quieras.";
+    setSellerStatus("ok", "Número listo: " + fmtPhone(sellerPhone) +
+      ". Revisa que coincida con el de tu vendedor; tu pedido llegará a ese WhatsApp.");
     if(cs) cs.textContent = "WhatsApp de tu vendedor: " + fmtPhone(sellerPhone);
   } else {
-    st.textContent = "Aún no has indicado el WhatsApp de tu vendedor.";
+    setSellerStatus("", "Aún no has indicado el WhatsApp de tu vendedor.");
     if(cs) cs.textContent = "WhatsApp: el de tu vendedor (indícalo arriba)";
   }
   renderOrder();
+}
+/* Cuántos dígitos debe tener según cómo empieza (0412… = 11,
+   +58 412… = 12, 412… = 10); 0 = número internacional, 11 a 15. */
+function expectedDigits(digits){
+  if(digits.indexOf("0058") === 0) return 14;
+  if(digits.charAt(0) === "0") return 11;
+  if(digits.indexOf("58") === 0) return 12;
+  if(digits.charAt(0) === "4") return 10;
+  return 0;
+}
+function sellerErrorText(raw){
+  var digits = String(raw || "").replace(/\D/g, "");
+  var want = expectedDigits(digits);
+  if(!digits)
+    return "Escribe aquí el número de WhatsApp que te dio tu vendedor, ej.: 0412 123 4567.";
+  if(want && digits.length < want)
+    return "Revisa el número: te faltan " + (want - digits.length) +
+      " dígito(s), llevas " + digits.length + " de " + want + ". Debe verse así: 0412 123 4567.";
+  if(want && digits.length > want)
+    return "Revisa el número: tiene " + (digits.length - want) +
+      " dígito(s) de más, llevas " + digits.length + " de " + want + ". Debe verse así: 0412 123 4567.";
+  return "Ese número no parece válido. Escríbelo como te lo dio tu vendedor, ej.: 0412 123 4567.";
 }
 function setSeller(raw, announce){
   var d = normalizePhone(raw);
   var box = document.getElementById("sellerBox");
   if(!d){
-    document.getElementById("sellerStatus").textContent =
-      "Ese número no parece válido. Escríbelo como te lo dio tu vendedor, ej.: 0412 123 4567.";
+    sellerPhone = "";
+    setSellerStatus("error", sellerErrorText(raw));
     box.classList.add("attention");
+    refreshSellerLinksOnly();
+    if(announce) document.getElementById("sellerPhone").focus();
     return false;
   }
   sellerPhone = d;
@@ -633,12 +683,81 @@ function setSeller(raw, announce){
   refreshSellerUI();
   return true;
 }
+/* Actualiza enlaces/contacto sin pisar el aviso de error visible. */
+function refreshSellerLinksOnly(){
+  var cs = document.getElementById("contactSeller");
+  var infoText = "Hola, quiero información del catálogo SAPLEX al mayor.";
+  Array.prototype.forEach.call(document.querySelectorAll("a.js-wa"), function(a){
+    if(a.id !== "btnWa") a.href = sellerWaLink(infoText);
+  });
+  if(cs) cs.textContent = "WhatsApp: el de tu vendedor (indícalo arriba)";
+  renderOrder();
+}
+/* Agrupa los dígitos mientras se escribe (0412 123 4567) para poder
+   revisar el número de un vistazo, sin mover el cursor de su sitio. */
+function groupAsTyped(input){
+  var raw = input.value;
+  var caret = input.selectionStart == null ? raw.length : input.selectionStart;
+  var digitsBefore = raw.slice(0, caret).replace(/\D/g, "").length;
+  var plus = raw.trim().charAt(0) === "+";
+  var digits = raw.replace(/\D/g, "");
+  var groups;
+  if(digits.indexOf("58") === 0)
+    groups = [2, 3, 3, 4];
+  else if(digits.charAt(0) === "0")
+    groups = [4, 3, 4];
+  else if(digits.charAt(0) === "4")
+    groups = [3, 3, 4];
+  else
+    groups = [digits.length];
+  var parts = [], rest = digits;
+  for(var i = 0; i < groups.length && rest; i++){
+    parts.push(rest.slice(0, groups[i]));
+    rest = rest.slice(groups[i]);
+  }
+  if(rest) parts.push(rest);
+  var grouped = (plus ? "+" : "") + parts.join(" ");
+  if(grouped === raw) return;
+  input.value = grouped;
+  var pos = 0, seen = 0;
+  while(pos < grouped.length && seen < digitsBefore){
+    if(/\d/.test(grouped.charAt(pos))) seen++;
+    pos++;
+  }
+  try{ input.setSelectionRange(pos, pos); }catch(err){}
+}
 document.getElementById("sellerSave").addEventListener("click", function(){
   setSeller(document.getElementById("sellerPhone").value, true);
 });
 document.getElementById("sellerPhone").addEventListener("input", function(e){
-  var d = normalizePhone(e.target.value);
-  if(d){ sellerPhone = d; refreshSellerUI(); }
+  groupAsTyped(e.target);
+  var raw = e.target.value;
+  var digits = raw.replace(/\D/g, "");
+  var d = normalizePhone(raw);
+  var want = expectedDigits(digits);
+  if(d && (!want || digits.length === want)){
+    sellerPhone = d;
+    document.getElementById("sellerBox").classList.remove("attention");
+    refreshSellerUI();
+  } else {
+    /* Incompleto o con dígitos de más: ningún número anterior queda
+       activo en silencio; el aviso dice exactamente qué falta. */
+    sellerPhone = "";
+    refreshSellerLinksOnly();
+    if(!digits)
+      setSellerStatus("", "Aún no has indicado el WhatsApp de tu vendedor.");
+    else if(want && digits.length > want)
+      setSellerStatus("error", sellerErrorText(raw));
+    else if(want)
+      setSellerStatus("", "Sigue escribiendo: llevas " + digits.length +
+        " de " + want + " dígitos (ej.: 0412 123 4567).");
+    else
+      setSellerStatus("", "Sigue escribiendo el número completo de tu vendedor.");
+  }
+});
+document.getElementById("sellerPhone").addEventListener("blur", function(e){
+  if(e.target.value.replace(/\D/g, "") && !sellerPhone)
+    setSellerStatus("error", sellerErrorText(e.target.value));
 });
 document.getElementById("sellerPhone").addEventListener("keydown", function(e){
   if(e.key === "Enter"){ e.preventDefault(); setSeller(e.target.value, true); }
@@ -646,7 +765,7 @@ document.getElementById("sellerPhone").addEventListener("keydown", function(e){
 (function(){
   var m = /[?&](?:vendedor|whatsapp|wa)=([^&]+)/.exec(location.search || "");
   if(m) setSeller(decodeURIComponent(m[1]), false);
-  refreshSellerUI();
+  else refreshSellerUI();
 })();
 
 /* filters */
@@ -733,8 +852,8 @@ Array.prototype.forEach.call(document.querySelectorAll("a.js-wa"), function(a){
       var box = document.getElementById("sellerBox");
       box.scrollIntoView({behavior:"smooth", block:"center"});
       box.classList.add("attention");
-      document.getElementById("sellerStatus").textContent =
-        "Primero escribe aquí el número de WhatsApp que te dio tu vendedor.";
+      setSellerStatus("error",
+        "Primero escribe aquí el número de WhatsApp que te dio tu vendedor, ej.: 0412 123 4567.");
       setTimeout(function(){ document.getElementById("sellerPhone").focus(); }, 450);
       return;
     }
